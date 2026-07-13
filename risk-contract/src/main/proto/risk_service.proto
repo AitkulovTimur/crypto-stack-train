@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+//файл может быть в любой папке, но это именно логическое пространство имен
+//это определяет, как сообщения будут изолированы
+// от других сообщения в экосистеме Protobuf
+//чтобы избежать конфликта имён
+package cfa.risk.v1;
+
+option java_package = "com.study.cfa.risk.contract.v1";
+// Для того, чтобы вместо вложенных классов получить отдельный файлы с классами
+option java_multiple_files = true;
+option java_outer_classname = "RiskServiceProto";
+
+// Сервис проверки торговых заявок.
+service RiskService {
+
+  // Один запрос – 1 ответ.
+  //rpc — удаленный метод
+  rpc CheckOrder(CheckOrderRequest)
+      returns (CheckOrderResponse);
+}
+
+// Направление ордера
+enum OrderSide {
+  //Тут все продуманно до мелочей.
+  //У нас есть нулевое дефолтное значение. Оно всегда должно быть 0
+  //Если клиент не передает side мы просто берем дефолт значение
+  // И мы сможем отклонить запрос
+  //Иначе мы случайно можем учесть такой ордер с направлением, а это опасно
+    ORDER_SIDE_UNSPECIFIED = 0;
+    ORDER_SIDE_BUY = 1;
+    ORDER_SIDE_SELL = 2;
+}
+
+// Результат проверки риска
+enum RiskDecision {
+  RISK_DECISION_UNSPECIFIED = 0;
+  RISK_DECISION_APPROVED = 1;
+  RISK_DECISION_REJECTED = 2;
+}
+
+// Запрос на проверку торговой заявки
+message CheckOrderRequest {
+  //номера потому что это порядок полей в бинарном protobuf-сообщении
+  //нельзя потом удалить какое-то поле или заменить использую тот же номер,
+  // потому что старые сообщения будут в старом формате
+  // поэтому при удалении поля обычно резервируют старый номер:
+  // reserved 2;
+  // reserved "client_id";
+  // это механизм обратной совместимости protobuf
+  string order_id = 1;
+  string client_id = 2;
+  string asset_code = 3;
+  OrderSide side = 4;
+  string quantity = 5;
+  string price = 6;
+}
+
+// Результат проверки
+message CheckOrderResponse {
+  RiskDecision decision = 1;
+  string reason = 2;
+  string risk_check_id = 3;
+}

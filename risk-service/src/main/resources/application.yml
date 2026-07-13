@@ -1,0 +1,13 @@
+risk-properties:
+  max-order-amount: 100000
+
+spring:
+  application:
+    name: risk-service
+  grpc:
+    server:
+      port: 9090
+
+logging:
+  level:
+    com.study.cfa.risk: DEBUG

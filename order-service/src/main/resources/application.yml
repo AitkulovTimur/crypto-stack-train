@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: order-service
+
+  grpc:
+    client:
+      channel:
+        # Имя должно СТРОГО совпадать с тем, что указано в target аннотации
+        risk-service:
+          target: "static://localhost:9090"
+
+requests:
+  deadline-of-check-risk-request-seconds: 2
