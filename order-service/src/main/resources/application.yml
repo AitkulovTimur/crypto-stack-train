@@ -5,10 +5,33 @@ spring:
   application:
     name: order-service
 
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cfa-order
+    username: cfa
+    password: cfa
+
+  jpa:
+    #    Отвечает за удержание сессии Хибера открытой на протяжении всего HTTP-запроса
+    #    Если на поле сущности стоит @OneToMany(fetch = FetchType.LAZY),
+    #    то тогда open-in-view: false позволит обращатсья к ленивому полю хоть откуда в
+    #    в рамках обработки запроса. Но это держит коннект и при сотнях запроса они быстро
+    #    кончаются. В ПРОДЕ ВСЕГДА ОТКЛЮЧАЕМ!!!
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
   grpc:
     client:
       channel:
         # Имя должно СТРОГО совпадать с тем, что указано в target аннотации
+        #        в main классе
         risk-service:
           target: "static://localhost:9090"
 
