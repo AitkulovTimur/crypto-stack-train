@@ -1,0 +1,85 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-orders
+      author: timur
+      dbms: postgresql
+      runInTransaction: true
+      labels: schema,orders
+      comment: >
+        Create orders table used to store trading orders,
+        idempotency information and risk-check result.
+
+      changes:
+        - sqlFile:
+            path: 001-create-orders.sql
+            relativeToChangelogFile: true
+            encoding: UTF-8
+#            Если в 1 файле несколько стейтментов через ';', то ликва
+#            просто разделит это на разные запросы и не будет
+#            пытаться все в 1 батче. Полезно, так как многие
+#            JDBC драйверы не умеют выполнять пакет.
+#            Разделение — это гарантия, что каждая команда выполнится корректно
+            splitStatements: true
+#            Удаляет комментарии из файла. Не всегда полезно, так как коменты
+#            можно отслеживать в логах самой СУБД. + в некоторых еще они
+#            могут учитываться оптимизатором запросов
+            stripComments: true
+
+      rollback:
+        - sqlFile:
+            path: rollback/001-create-orders-rollback.sql
+            relativeToChangelogFile: true
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+
+
+  - changeSet:
+      id: 002-create-outbox-event
+      author: timur
+      dbms: postgresql
+      runInTransaction: true
+      labels: schema,outbox
+      comment: >
+        Create table for managing sending messages to Kafka for outbox pattern
+
+      changes:
+        - sqlFile:
+            path: 002-create-outbox-event.sql
+            relativeToChangelogFile: true
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: rollback/002-create-outbox-event-rollback.sql
+            relativeToChangelogFile: true
+            encoding: UTF-8
+            splitStatements: true
+
+
+  - changeSet:
+      id: 003-create-outbox-publication-idx
+      author: timur
+      dbms: postgresql
+      runInTransaction: true
+      labels: "schema,outbox,index"
+      comment: >
+        Adds an index used by the outbox publisher to find events
+        ready for publication.
+
+      changes:
+        - sqlFile:
+            path: 003-create-outbox-publication-idx.sql
+            relativeToChangelogFile: true
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: false
+
+      rollback:
+        - sqlFile:
+            path: rollback/003-create-outbox-publication-idx-rollback.sql
+            relativeToChangelogFile: true
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: false
